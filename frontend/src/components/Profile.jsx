@@ -72,7 +72,7 @@ export default function Profile() {
           🔢 Change transaction PIN
         </Link>
         <a
-          href="https://wa.me/2348121196405"
+          href="https://wa.me/2349115174563"
           target="_blank"
           rel="noopener noreferrer"
           className="profile-action-item"
