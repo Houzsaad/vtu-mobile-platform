@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'accounts',
     'wallet',
     'funding',
-    'announcements'
+    'announcements',
+    'notifications'
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -162,3 +163,7 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "no-reply@example.com"
 
 SMEPLUG_BASE_URL = os.environ.get("SMEPLUG_BASE_URL", "https://smeplug.ng/api/v1")
 SMEPLUG_SECRET_KEY = os.environ.get("SMEPLUG_SECRET_KEY", "")
+
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
+VAPID_CLAIM_EMAIL = os.environ.get("VAPID_CLAIM_EMAIL", "")
