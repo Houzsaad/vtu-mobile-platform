@@ -35,6 +35,7 @@ function App() {
       <Route path="/airtime" element={<Airtime />} />
       <Route path="/data" element={<Data />} />
       <Route path="/fund" element={<Fund />} />
+
     </Routes>
   );
 }

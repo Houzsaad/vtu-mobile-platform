@@ -5,3 +5,4 @@ venv/
 .venv/
 .env
 *.sqlite3
+.vscode

@@ -4,6 +4,9 @@ import { apiGet } from '../api';
 import './Profile.css';
 import ThemeToggle from './ThemeToggle';
 
+import NotificationToggle from './NotificationToggle';
+import { disablePush, pushSupported } from '../utils/push';
+
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);
@@ -32,7 +35,15 @@ export default function Profile() {
       });
   }, [navigate]);
 
-  const handleLogout = () => {
+    const handleLogout = async () => {
+    // Stop pushes to this phone before the login is cleared. Never block logout on it.
+    try {
+      if (pushSupported()) {
+        await Promise.race([disablePush(), new Promise((resolve) => setTimeout(resolve, 2000))]);
+      }
+    } catch {
+      /* ignore */
+    }
     localStorage.clear();
     navigate('/login');
   };
@@ -79,6 +90,8 @@ export default function Profile() {
         >
           💬 Customer care
         </a>
+
+        <NotificationToggle />
 
       <div className="menu-item theme-row">
         <span>🎨 Appearance</span>
