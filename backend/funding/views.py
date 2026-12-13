@@ -24,6 +24,7 @@ from wallet.services import credit_wallet
 
 from rest_framework.generics import get_object_or_404
 
+from notifications.services import send_push
 
 class InitiateFundingView(APIView):
     permission_classes = [IsAuthenticated]
@@ -73,7 +74,7 @@ class InitiateFundingView(APIView):
 
 def _valid_signature(raw_body, signature):
     expected = hmac.new(settings.PAYSTACK_SECRET_KEY.encode(),
-                        raw_body, hashlib.sha512).hexdigest()
+        raw_body, hashlib.sha512).hexdigest()
     return hmac.compare_digest(expected, signature or "")
 
 
@@ -108,6 +109,7 @@ class PaystackWebhookView(APIView):
             exact = (received == funding.amount and data.get("currency", "NGN") == "NGN")
             on_time = funding.status == FundingRequest.Status.PENDING
 
+            user = funding.user
             if exact and on_time:
                 credit_wallet(
                     wallet_id=funding.user.wallet.id,
@@ -116,9 +118,15 @@ class PaystackWebhookView(APIView):
                     reference=funding.reference,
                 )
                 funding.status = FundingRequest.Status.SUCCESS
+                amount_text = f"₦{funding.amount:,.2f}"
+                db_transaction.on_commit(lambda: send_push(
+                    user, "Wallet funded", f"{amount_text} has been added to your wallet.", "/dashboard"))
+         
             else:
                 funding.status = FundingRequest.Status.REVIEW  # money arrived, a human decides
-
+                db_transaction.on_commit(lambda: send_push(
+                    user, "Payment received",
+                    "We received your transfer and it is being checked. We'll update you soon.", "/dashboard"))
             funding.save()
 
         return Response(status=status.HTTP_200_OK)

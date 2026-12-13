@@ -8,7 +8,6 @@ from .models import PushSubscription
 
 logger = logging.getLogger(__name__)
 
-
 def send_push(user, title, body, url="/dashboard"):
     """Send a notification to every device this user subscribed. Returns how many were sent."""
     if not (settings.VAPID_PRIVATE_KEY and settings.VAPID_CLAIM_EMAIL):
@@ -39,3 +38,4 @@ def send_push(user, title, body, url="/dashboard"):
         except Exception:
             logger.exception("Unexpected push error for subscription %s", sub.pk)
     return sent
+ 

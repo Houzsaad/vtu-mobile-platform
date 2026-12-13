@@ -8,6 +8,8 @@ from django.contrib.admin.helpers import ActionForm
 from .models import DataPlan, Transaction, Wallet, WalletEntry
 from .services import credit_wallet, generate_reference, refund_failed, settle_transaction
 
+from django.db import transaction as db_transaction
+from notifications.services import send_push
 
 class FundActionForm(ActionForm):
     amount = forms.DecimalField(required=False, label='Amount (₦)')
@@ -50,6 +52,9 @@ class WalletAdmin(admin.ModelAdmin):
             )
         self.message_user(request, f'Funded {queryset.count()} wallet(s) with ₦{amount}.')
 
+def _notify(txn, title, body):
+    user = txn.wallet.user
+    db_transaction.on_commit(lambda: send_push(user, title, body, "/history"))
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
@@ -79,6 +84,7 @@ class TransactionAdmin(admin.ModelAdmin):
         done = 0
         for txn in queryset.filter(status=Transaction.Status.PENDING):
             settle_transaction(transaction_id=txn.id, outcome='success')
+            _notify(txn, 'Purchase successful', f'Your ₦{txn.amount:,.2f} purchase was completed.')
             done += 1
         self.message_user(request, f'{done} marked success.', messages.SUCCESS)
 
@@ -86,12 +92,16 @@ class TransactionAdmin(admin.ModelAdmin):
     def mark_failed_refund(self, request, queryset):
         done = 0
         for txn in queryset.filter(status__in=[Transaction.Status.PENDING, Transaction.Status.FAILED]):
+            # Tell the user only if this action is what returns their money
+            needs_notice = txn.status == Transaction.Status.PENDING or not txn.refunded
             if txn.status == Transaction.Status.PENDING:
                 settle_transaction(transaction_id=txn.id, outcome='failed')
             refund_failed(transaction_id=txn.id)  # also repairs FAILED rows that were never refunded
+            if needs_notice:
+                _notify(txn, 'Purchase refunded',
+                        f'Your ₦{txn.amount:,.2f} purchase did not go through. The money is back in your wallet.')
             done += 1
         self.message_user(request, f'{done} processed (failed and refunded).', messages.SUCCESS)
-
 
 @admin.register(WalletEntry)
 class WalletEntryAdmin(admin.ModelAdmin):
