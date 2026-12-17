@@ -1,7 +1,6 @@
-import { ColorValue } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../../constants/theme";
+import { useTheme } from "../../context/ThemeContext";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -12,13 +11,15 @@ const icon =
     size,
     focused,
   }: {
-    color: ColorValue;
+    color: any;
     size: number;
     focused: boolean;
   }) =>
     <Ionicons name={focused ? active : inactive} size={size} color={color} />;
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
+
   return (
     <Tabs
       screenOptions={{
@@ -26,7 +27,10 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
-        tabBarStyle: { backgroundColor: "#fff", borderTopColor: colors.border },
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.border,
+        },
       }}
     >
       <Tabs.Screen
