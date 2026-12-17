@@ -1,16 +1,17 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { apiGet } from "../api/client";
-import { colors } from "../constants/theme";
-import TransactionRow, { Transaction } from "../components/TransactionRow";
-import { useRouter } from "expo-router";
+import { Palette } from "../constants/theme";
+import { useThemedStyles } from "../context/ThemeContext";
+import TransactionRow, { Transaction } from "./TransactionRow";
 
 export default function RecentTransactions() {
+  const router = useRouter();
+  const styles = useThemedStyles(makeStyles);
   const [items, setItems] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const router = useRouter();
 
   // reloads every time Home comes back into view
   useFocusEffect(
@@ -50,11 +51,12 @@ export default function RecentTransactions() {
             router.push({ pathname: "/receipt", params: { tx: JSON.stringify(t) } })
           }
         />
-  ))}
+      ))}
     </View>
   );
-} 
+}
 
-const styles = StyleSheet.create({
-  note: { textAlign: "center", color: colors.textMuted, marginBottom: 10 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    note: { textAlign: "center", color: colors.textMuted, marginBottom: 10 },
+  });

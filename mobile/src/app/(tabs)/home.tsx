@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiGet } from "../../api/client";
 import { getItem, removeItem, saveItem } from "../../utils/storage";
-import { colors } from "../../constants/theme";
+import { Palette } from "../../constants/theme";
+import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import RecentTransactions from "../../components/RecentTransactions";
-import { useFocusEffect, useRouter } from "expo-router";
 
 type Service = {
   label: string;
@@ -36,16 +37,18 @@ const formatNaira = (value: string | number) =>
 export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [profile, setProfile] = useState<any>(null);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [showBalance, setShowBalance] = useState(true);
 
   useFocusEffect(
-  useCallback(() => {
-    getItem("balance_hidden").then((v) => setShowBalance(v !== "true"));
-  }, [])
-);
+    useCallback(() => {
+      getItem("balance_hidden").then((v) => setShowBalance(v !== "true"));
+    }, [])
+  );
 
   const toggleBalance = async () => {
     const next = !showBalance;
@@ -196,6 +199,8 @@ function QuickAction({
   label: string;
   onPress?: () => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
+
   return (
     <Pressable style={styles.action} onPress={onPress}>
       <View style={styles.actionIcon}>
@@ -206,79 +211,91 @@ function QuickAction({
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
-  card: {
-    backgroundColor: colors.primary,
-    borderRadius: 24,
-    marginHorizontal: 16,
-    padding: 20,
-  },
-  cardTop: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
-  avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: { color: colors.primary, fontSize: 20, fontWeight: "bold" },
-  greeting: {
-    flex: 1,
-    color: "#fff",
-    fontSize: 20,
-    fontWeight: "bold",
-    marginLeft: 12,
-  },
-  balanceLabel: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  balanceRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6 },
-  balance: { color: "#fff", fontSize: 34, fontWeight: "bold" },
-  cardError: { color: "#fff", fontSize: 13, marginTop: 8 },
-  actionsRow: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginTop: 22,
-  },
-  action: { alignItems: "center", gap: 8 },
-  actionIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.22)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  actionLabel: { color: "#fff", fontSize: 14, fontWeight: "600" },
-  sectionHeader: { paddingHorizontal: 20, marginTop: 28, marginBottom: 14 },
-  sectionRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.dark },
-  seeAll: { color: colors.primary, fontSize: 14, fontWeight: "600" },
-  grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 },
-  tileWrap: { width: "25%", alignItems: "center", marginBottom: 18 },
-  tile: {
-    width: 68,
-    height: 68,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 8,
-  },
-  tileOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  soon: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    backgroundColor: colors.dark,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  soonText: { color: "#fff", fontSize: 9, fontWeight: "bold" },
-  tileLabel: { fontSize: 12, fontWeight: "600", color: colors.dark, textAlign: "center" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    page: { flex: 1, backgroundColor: colors.background },
+    card: {
+      backgroundColor: colors.primary,
+      borderRadius: 24,
+      marginHorizontal: 16,
+      padding: 20,
+    },
+    cardTop: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
+    avatar: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: "#fff",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatarText: { color: "#E11D2E", fontSize: 20, fontWeight: "bold" },
+    greeting: {
+      flex: 1,
+      color: "#fff",
+      fontSize: 20,
+      fontWeight: "bold",
+      marginLeft: 12,
+    },
+    balanceLabel: { color: "#fff", fontSize: 15, fontWeight: "600" },
+    balanceRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6 },
+    balance: { color: "#fff", fontSize: 34, fontWeight: "bold" },
+    cardError: { color: "#fff", fontSize: 13, marginTop: 8 },
+    actionsRow: {
+      flexDirection: "row",
+      justifyContent: "space-around",
+      marginTop: 22,
+    },
+    action: { alignItems: "center", gap: 8 },
+    actionIcon: {
+      width: 56,
+      height: 56,
+      borderRadius: 16,
+      backgroundColor: "rgba(255,255,255,0.22)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    actionLabel: { color: "#fff", fontSize: 14, fontWeight: "600" },
+    sectionHeader: { paddingHorizontal: 20, marginTop: 28, marginBottom: 14 },
+    sectionRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.dark },
+    seeAll: { color: colors.primary, fontSize: 14, fontWeight: "600" },
+    grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 },
+    tileWrap: { width: "25%", alignItems: "center", marginBottom: 18 },
+    tile: {
+      width: 68,
+      height: 68,
+      borderRadius: 18,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 8,
+    },
+    tileOff: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    soon: {
+      position: "absolute",
+      top: -6,
+      right: -6,
+      backgroundColor: "#111111",
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    soonText: { color: "#fff", fontSize: 9, fontWeight: "bold" },
+    tileLabel: {
+      fontSize: 12,
+      fontWeight: "600",
+      color: colors.dark,
+      textAlign: "center",
+    },
+  });

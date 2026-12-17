@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "../constants/theme";
+import { Palette } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 
 export type Transaction = {
   id: number;
@@ -40,15 +41,15 @@ export const BADGE: Record<string, { bg: string; fg: string }> = {
   refunded: { bg: "#E5E7EB", fg: "#4B5563" },
 };
 
-export function amountLook(t: Transaction) {
+export function amountLook(t: Transaction, c: Palette) {
   const state = getState(t);
   const isCredit = t.type === "deposit";
   if (state.key === "refunded" || state.key === "failed")
-    return { sign: "", color: colors.textMuted };
-  if (state.key === "pending") return { sign: "", color: "#B45309" };
+    return { sign: "", color: c.textMuted };
+  if (state.key === "pending") return { sign: "", color: "#D97706" };
   return isCredit
-    ? { sign: "+", color: colors.success }
-    : { sign: "−", color: colors.dark };
+    ? { sign: "+", color: c.success }
+    : { sign: "−", color: c.dark };
 }
 
 export const titleOf = (t: Transaction) =>
@@ -61,8 +62,10 @@ export default function TransactionRow({
   t: Transaction;
   onPress?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const state = getState(t);
-  const look = amountLook(t);
+  const look = amountLook(t, colors);
   const badge = BADGE[state.key];
 
   return (
@@ -90,22 +93,23 @@ export default function TransactionRow({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 14,
-    marginHorizontal: 16,
-    marginBottom: 10,
-  },
-  left: { flex: 1, paddingRight: 10 },
-  title: { fontSize: 15, fontWeight: "bold", color: colors.dark },
-  meta: { fontSize: 12, color: colors.textMuted, marginTop: 3 },
-  right: { alignItems: "flex-end", gap: 6 },
-  amount: { fontSize: 16, fontWeight: "bold" },
-  badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { fontSize: 11, fontWeight: "bold" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 14,
+      marginHorizontal: 16,
+      marginBottom: 10,
+    },
+    left: { flex: 1, paddingRight: 10 },
+    title: { fontSize: 15, fontWeight: "bold", color: colors.dark },
+    meta: { fontSize: 12, color: colors.textMuted, marginTop: 3 },
+    right: { alignItems: "flex-end", gap: 6 },
+    amount: { fontSize: 16, fontWeight: "bold" },
+    badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    badgeText: { fontSize: 11, fontWeight: "bold" },
+  });
