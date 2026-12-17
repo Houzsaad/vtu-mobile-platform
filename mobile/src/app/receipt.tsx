@@ -13,7 +13,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { captureRef } from "react-native-view-shot";
 import * as Sharing from "expo-sharing";
 import { APP_NAME } from "../constants/config";
-import { colors } from "../constants/theme";
+import { Palette, lightColors } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 import {
   BADGE,
   Transaction,
@@ -31,9 +32,9 @@ const STATUS_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue} selectable>
+    <View style={receipt.row}>
+      <Text style={receipt.rowLabel}>{label}</Text>
+      <Text style={receipt.rowValue} selectable>
         {value}
       </Text>
     </View>
@@ -43,6 +44,8 @@ function Row({ label, value }: { label: string; value: string }) {
 export default function Receipt() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { tx } = useLocalSearchParams<{ tx: string }>();
   const receiptRef = useRef<any>(null);
   const [sharing, setSharing] = useState(false);
@@ -94,29 +97,29 @@ export default function Receipt() {
             const badge = BADGE[state.key];
             return (
               <>
-                {/* Everything inside this View becomes the shared image */}
+                {/* Always light, so the shared image looks the same for everyone */}
                 <View
                   ref={receiptRef}
                   collapsable={false}
-                  style={styles.capture}
+                  style={receipt.capture}
                 >
-                  <Text style={styles.brand}>{APP_NAME}</Text>
-                  <Text style={styles.brandSub}>Transaction Receipt</Text>
+                  <Text style={receipt.brand}>{APP_NAME}</Text>
+                  <Text style={receipt.brandSub}>Transaction Receipt</Text>
 
-                  <View style={styles.card}>
+                  <View style={receipt.card}>
                     <Ionicons
                       name={STATUS_ICON[state.key]}
                       size={54}
                       color={badge.fg}
                     />
-                    <Text style={styles.amount}>₦{fmt(t.amount)}</Text>
-                    <View style={[styles.badge, { backgroundColor: badge.bg }]}>
-                      <Text style={[styles.badgeText, { color: badge.fg }]}>
+                    <Text style={receipt.amount}>₦{fmt(t.amount)}</Text>
+                    <View style={[receipt.badge, { backgroundColor: badge.bg }]}>
+                      <Text style={[receipt.badgeText, { color: badge.fg }]}>
                         {state.label}
                       </Text>
                     </View>
 
-                    <View style={styles.divider} />
+                    <View style={receipt.divider} />
 
                     <Row label="Transaction" value={titleOf(t)} />
                     {t.recipient ? (
@@ -129,7 +132,9 @@ export default function Receipt() {
                     <Row label="Reference" value={t.reference} />
                   </View>
 
-                  <Text style={styles.footer}>Thank you for using {APP_NAME}</Text>
+                  <Text style={receipt.footer}>
+                    Thank you for using {APP_NAME}
+                  </Text>
                 </View>
 
                 <Pressable
@@ -155,37 +160,59 @@ export default function Receipt() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  title: { fontSize: 20, fontWeight: "bold", color: colors.dark },
-  note: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+// page around the receipt: follows the theme
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    page: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    },
+    title: { fontSize: 20, fontWeight: "bold", color: colors.dark },
+    note: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+    shareBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 12,
+      marginTop: 20,
+    },
+    shareText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+  });
+
+// the receipt image itself: fixed light colors
+const receipt = StyleSheet.create({
   capture: { backgroundColor: "#fff", padding: 16, borderRadius: 16 },
   brand: {
     fontSize: 22,
     fontWeight: "bold",
-    color: colors.primary,
+    color: lightColors.primary,
     textAlign: "center",
   },
   brandSub: {
     fontSize: 13,
-    color: colors.textMuted,
+    color: lightColors.textMuted,
     textAlign: "center",
     marginBottom: 16,
   },
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: lightColors.surface,
     borderRadius: 20,
     padding: 20,
     alignItems: "center",
   },
-  amount: { fontSize: 34, fontWeight: "bold", color: colors.dark, marginTop: 10 },
+  amount: {
+    fontSize: 34,
+    fontWeight: "bold",
+    color: lightColors.dark,
+    marginTop: 10,
+  },
   badge: {
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -195,7 +222,7 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 13, fontWeight: "bold" },
   divider: {
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: lightColors.border,
     alignSelf: "stretch",
     marginVertical: 20,
   },
@@ -206,9 +233,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     gap: 16,
   },
-  rowLabel: { color: colors.textMuted, fontSize: 14 },
+  rowLabel: { color: lightColors.textMuted, fontSize: 14 },
   rowValue: {
-    color: colors.dark,
+    color: lightColors.dark,
     fontSize: 14,
     fontWeight: "600",
     flexShrink: 1,
@@ -216,19 +243,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     textAlign: "center",
-    color: colors.textMuted,
+    color: lightColors.textMuted,
     fontSize: 12,
     marginTop: 16,
   },
-  shareBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: colors.primary,
-    padding: 16,
-    borderRadius: 12,
-    marginTop: 20,
-  },
-  shareText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
 });

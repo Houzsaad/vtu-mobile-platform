@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../constants/theme";
+import { Palette } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 
 type Props = {
   placeholder: string;
@@ -18,6 +19,8 @@ export default function PasswordInput({
   maxLength,
   numeric,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [show, setShow] = useState(false);
 
   return (
@@ -44,16 +47,17 @@ export default function PasswordInput({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    marginBottom: 14,
-  },
-  input: { flex: 1, paddingVertical: 14, fontSize: 16, color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      marginBottom: 14,
+    },
+    input: { flex: 1, paddingVertical: 14, fontSize: 16, color: colors.text },
+  });

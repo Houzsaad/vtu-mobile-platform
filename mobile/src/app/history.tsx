@@ -13,12 +13,15 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiGet } from "../api/client";
 import { removeItem } from "../utils/storage";
-import { colors } from "../constants/theme";
+import { Palette } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 import TransactionRow, { Transaction } from "../components/TransactionRow";
 
 export default function History() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [items, setItems] = useState<Transaction[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -82,19 +85,23 @@ export default function History() {
         data={items}
         keyExtractor={(t) => String(t.id)}
         renderItem={({ item }) => (
-        <TransactionRow
-          t={item}
-          onPress={() =>
-          router.push({ pathname: "/receipt", params: { tx: JSON.stringify(item) } })
-        }
-      />
-    )}
+          <TransactionRow
+            t={item}
+            onPress={() =>
+              router.push({
+                pathname: "/receipt",
+                params: { tx: JSON.stringify(item) },
+              })
+            }
+          />
+        )}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 40 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
             colors={[colors.primary]}
+            progressBackgroundColor={colors.surface}
           />
         }
         onEndReached={onEndReached}
@@ -122,15 +129,16 @@ export default function History() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  title: { fontSize: 20, fontWeight: "bold", color: colors.dark },
-  note: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    page: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    },
+    title: { fontSize: 20, fontWeight: "bold", color: colors.dark },
+    note: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
+  });

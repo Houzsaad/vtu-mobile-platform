@@ -14,11 +14,14 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PasswordInput from "../components/PasswordInput";
 import { apiPost } from "../api/client";
-import { colors } from "../constants/theme";
+import { Palette } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 
 export default function ChangePassword() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [form, setForm] = useState({
     current_password: "",
     new_password: "",
@@ -34,6 +37,7 @@ export default function ChangePassword() {
   const handleSubmit = async () => {
     setLoading(true);
     setErrors({});
+    setDone(false);
     try {
       await apiPost("/api/accounts/change-password/", form, { auth: true });
       setDone(true);
@@ -123,33 +127,34 @@ export default function ChangePassword() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-  },
-  title: { fontSize: 20, fontWeight: "bold", color: colors.dark },
-  container: { padding: 20 },
-  hint: { color: colors.textMuted, fontSize: 14, marginBottom: 20 },
-  messages: { marginBottom: 14, gap: 6 },
-  messageRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 6,
-    marginBottom: 6,
-  },
-  errorText: { color: colors.error, fontSize: 14, flexShrink: 1 },
-  successText: { color: colors.success, fontSize: 14, fontWeight: "600" },
-  button: {
-    backgroundColor: colors.primary,
-    padding: 16,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 10,
-  },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      paddingHorizontal: 16,
+      paddingBottom: 14,
+    },
+    title: { fontSize: 20, fontWeight: "bold", color: colors.dark },
+    container: { padding: 20 },
+    hint: { color: colors.textMuted, fontSize: 14, marginBottom: 20 },
+    messages: { marginBottom: 14, gap: 6 },
+    messageRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 6,
+      marginBottom: 6,
+    },
+    errorText: { color: colors.error, fontSize: 14, flexShrink: 1 },
+    successText: { color: colors.success, fontSize: 14, fontWeight: "600" },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 10,
+      alignItems: "center",
+      marginTop: 10,
+    },
+    buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+  });
