@@ -81,7 +81,14 @@ export default function History() {
       <FlatList
         data={items}
         keyExtractor={(t) => String(t.id)}
-        renderItem={({ item }) => <TransactionRow t={item} />}
+        renderItem={({ item }) => (
+        <TransactionRow
+          t={item}
+          onPress={() =>
+          router.push({ pathname: "/receipt", params: { tx: JSON.stringify(item) } })
+        }
+      />
+    )}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 40 }}
         refreshControl={
           <RefreshControl

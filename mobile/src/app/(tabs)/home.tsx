@@ -3,11 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { apiGet } from "../api/client";
-import { getItem, removeItem, saveItem } from "../utils/storage";
-import { colors } from "../constants/theme";
-import AnnouncementBanner from "../components/AnnouncementBanner";
-import RecentTransactions from "../components/RecentTransactions";
+import { apiGet } from "../../api/client";
+import { getItem, removeItem, saveItem } from "../../utils/storage";
+import { colors } from "../../constants/theme";
+import AnnouncementBanner from "../../components/AnnouncementBanner";
+import RecentTransactions from "../../components/RecentTransactions";
 
 type Service = {
   label: string;
