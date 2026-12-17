@@ -4,6 +4,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -13,7 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiGet } from "../../api/client";
 import { getItem, removeItem, saveItem } from "../../utils/storage";
 import { CUSTOMER_CARE_WHATSAPP } from "../../constants/config";
-import { colors } from "../../constants/theme";
+import { Palette } from "../../constants/theme";
+import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 
 const formatNaira = (value: string | number) =>
   "₦" +
@@ -31,11 +33,12 @@ const clearSession = async () => {
 export default function Profile() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors, isDark, toggleTheme } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [profile, setProfile] = useState<any>(null);
   const [error, setError] = useState("");
   const [showBalance, setShowBalance] = useState(true);
 
-  // runs every time the Profile tab comes into view
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
@@ -141,8 +144,21 @@ export default function Profile() {
           onPress={() =>
             Linking.openURL(`https://wa.me/${CUSTOMER_CARE_WHATSAPP}`)
           }
-          last
         />
+        <View style={styles.item}>
+          <Ionicons
+            name={isDark ? "moon" : "sunny-outline"}
+            size={22}
+            color={colors.primary}
+          />
+          <Text style={styles.itemLabel}>Dark mode</Text>
+          <Switch
+            value={isDark}
+            onValueChange={toggleTheme}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor="#fff"
+          />
+        </View>
       </View>
 
       <Pressable
@@ -163,18 +179,16 @@ function MenuItem({
   icon,
   label,
   onPress,
-  last,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
-  last?: boolean;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.item, !last && styles.itemBorder]}
-    >
+    <Pressable onPress={onPress} style={[styles.item, styles.itemBorder]}>
       <Ionicons name={icon} size={22} color={colors.primary} />
       <Text style={styles.itemLabel}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
@@ -182,58 +196,59 @@ function MenuItem({
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
-  top: { alignItems: "center", marginBottom: 24 },
-  avatar: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: { color: "#fff", fontSize: 36, fontWeight: "bold" },
-  name: { fontSize: 22, fontWeight: "bold", color: colors.dark, marginTop: 12 },
-  email: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
-  error: { color: colors.error, textAlign: "center", marginBottom: 12 },
-  balanceCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 20,
-  },
-  balanceLabel: { color: colors.textMuted, fontSize: 14 },
-  balanceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 6,
-  },
-  balance: { fontSize: 28, fontWeight: "bold", color: colors.dark },
-  menu: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    overflow: "hidden",
-    marginBottom: 24,
-  },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 16,
-  },
-  itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  itemLabel: { flex: 1, fontSize: 16, color: colors.dark, fontWeight: "500" },
-  logout: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    borderRadius: 12,
-    padding: 14,
-  },
-  logoutText: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    page: { flex: 1, backgroundColor: colors.background },
+    top: { alignItems: "center", marginBottom: 24 },
+    avatar: {
+      width: 84,
+      height: 84,
+      borderRadius: 42,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatarText: { color: "#fff", fontSize: 36, fontWeight: "bold" },
+    name: { fontSize: 22, fontWeight: "bold", color: colors.dark, marginTop: 12 },
+    email: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
+    error: { color: colors.error, textAlign: "center", marginBottom: 12 },
+    balanceCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: 18,
+      marginBottom: 20,
+    },
+    balanceLabel: { color: colors.textMuted, fontSize: 14 },
+    balanceRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 6,
+    },
+    balance: { fontSize: 28, fontWeight: "bold", color: colors.dark },
+    menu: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      overflow: "hidden",
+      marginBottom: 24,
+    },
+    item: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      padding: 16,
+    },
+    itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
+    itemLabel: { flex: 1, fontSize: 16, color: colors.dark, fontWeight: "500" },
+    logout: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      borderRadius: 12,
+      padding: 14,
+    },
+    logoutText: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
+  });
