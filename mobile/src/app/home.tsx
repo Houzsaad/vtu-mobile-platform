@@ -1,9 +1,282 @@
-import { Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { apiGet } from "../api/client";
+import { getItem, removeItem, saveItem } from "../utils/storage";
+import { colors } from "../constants/theme";
+import AnnouncementBanner from "../components/AnnouncementBanner";
+import RecentTransactions from "../components/RecentTransactions";
+
+type Service = {
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  active: boolean;
+};
+
+const SERVICES: Service[] = [
+  { label: "Data", icon: "wifi", active: true },
+  { label: "Airtime", icon: "call", active: true },
+  { label: "Swap Airtime", icon: "swap-horizontal", active: false },
+  { label: "Electricity", icon: "flash", active: false },
+  { label: "Cable TV", icon: "tv-outline", active: false },
+  { label: "Exams", icon: "school", active: false },
+  { label: "Betting", icon: "football-outline", active: false },
+  { label: "Data Card", icon: "card-outline", active: false },
+];
+
+const formatNaira = (value: string | number) =>
+  "₦" +
+  Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
 export default function Home() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [profile, setProfile] = useState<any>(null);
+  const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [showBalance, setShowBalance] = useState(true);
+
+  useEffect(() => {
+    getItem("balance_hidden").then((v) => setShowBalance(v !== "true"));
+  }, []);
+
+  const toggleBalance = async () => {
+    const next = !showBalance;
+    setShowBalance(next);
+    await saveItem("balance_hidden", next ? "false" : "true");
+  };
+
+  const loadProfile = useCallback(async () => {
+    setRefreshing(true);
+    setError("");
+    try {
+      const token = await getItem("access_token");
+      if (!token) {
+        router.replace("/login");
+        return;
+      }
+      setProfile(await apiGet("/api/accounts/profile/"));
+    } catch (e: any) {
+      if (e?.status === 401) {
+        await removeItem("access_token");
+        await removeItem("refresh_token");
+        await removeItem("user");
+        router.replace("/login");
+      } else {
+        setError("Could not load your account. Check your connection.");
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
+
+  const firstName = profile?.full_name?.split(" ")[0] ?? "";
+
   return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text>Home (dashboard coming next)</Text>
-    </View>
+    <ScrollView
+      style={styles.page}
+      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 100 }}
+    >
+      <AnnouncementBanner />
+
+      {/* Wallet card */}
+      <View style={styles.card}>
+        <View style={styles.cardTop}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {firstName.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <Text style={styles.greeting}>Hey, {firstName || "there"}</Text>
+          <Ionicons name="notifications" size={24} color="#fff" />
+        </View>
+
+        <Text style={styles.balanceLabel}>Wallet Balance</Text>
+        <View style={styles.balanceRow}>
+          <Text style={styles.balance}>
+            {!profile
+              ? "₦ ..."
+              : showBalance
+              ? formatNaira(profile.wallet_balance)
+              : "₦ ••••"}
+          </Text>
+          <Pressable onPress={toggleBalance} hitSlop={10}>
+            <Ionicons
+              name={showBalance ? "eye-outline" : "eye-off-outline"}
+              size={26}
+              color="#fff"
+            />
+          </Pressable>
+          <Pressable onPress={loadProfile} hitSlop={10} disabled={refreshing}>
+            <Ionicons
+              name="refresh"
+              size={24}
+              color="#fff"
+              style={{ opacity: refreshing ? 0.4 : 1 }}
+            />
+          </Pressable>
+        </View>
+
+        {error ? <Text style={styles.cardError}>{error}</Text> : null}
+
+        <View style={styles.actionsRow}>
+          <QuickAction icon="add" label="Top Up" />
+          <QuickAction icon="wifi" label="Buy Data" />
+          <QuickAction
+            icon="time-outline"
+            label="History"
+            onPress={() => router.push("/history")}
+          />
+        </View>
+      </View>
+
+      {/* Services */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+      </View>
+
+      <View style={styles.grid}>
+        {SERVICES.map((s) => (
+          <Pressable
+            key={s.label}
+            disabled={!s.active}
+            onPress={() => {
+              // wired up when we build the Data / Airtime screens
+            }}
+            style={styles.tileWrap}
+          >
+            <View style={[styles.tile, !s.active && styles.tileOff]}>
+              <Ionicons
+                name={s.icon}
+                size={30}
+                color={s.active ? "#fff" : colors.textMuted}
+              />
+              {!s.active && (
+                <View style={styles.soon}>
+                  <Text style={styles.soonText}>Soon</Text>
+                </View>
+              )}
+            </View>
+            <Text style={[styles.tileLabel, !s.active && { color: colors.textMuted }]}>
+              {s.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* Recent transactions */}
+      <View style={[styles.sectionHeader, styles.sectionRow]}>
+        <Text style={styles.sectionTitle}>Recent Transactions</Text>
+        <Pressable onPress={() => router.push("/history")}>
+          <Text style={styles.seeAll}>See all</Text>
+        </Pressable>
+      </View>
+      <RecentTransactions />
+    </ScrollView>
   );
 }
+
+function QuickAction({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable style={styles.action} onPress={onPress}>
+      <View style={styles.actionIcon}>
+        <Ionicons name={icon} size={26} color="#fff" />
+      </View>
+      <Text style={styles.actionLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
+  card: {
+    backgroundColor: colors.primary,
+    borderRadius: 24,
+    marginHorizontal: 16,
+    padding: 20,
+  },
+  cardTop: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: { color: colors.primary, fontSize: 20, fontWeight: "bold" },
+  greeting: {
+    flex: 1,
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "bold",
+    marginLeft: 12,
+  },
+  balanceLabel: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  balanceRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6 },
+  balance: { color: "#fff", fontSize: 34, fontWeight: "bold" },
+  cardError: { color: "#fff", fontSize: 13, marginTop: 8 },
+  actionsRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginTop: 22,
+  },
+  action: { alignItems: "center", gap: 8 },
+  actionIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  actionLabel: { color: "#fff", fontSize: 14, fontWeight: "600" },
+  sectionHeader: { paddingHorizontal: 20, marginTop: 28, marginBottom: 14 },
+  sectionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.dark },
+  seeAll: { color: colors.primary, fontSize: 14, fontWeight: "600" },
+  grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 },
+  tileWrap: { width: "25%", alignItems: "center", marginBottom: 18 },
+  tile: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  tileOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  soon: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    backgroundColor: colors.dark,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  soonText: { color: "#fff", fontSize: 9, fontWeight: "bold" },
+  tileLabel: { fontSize: 12, fontWeight: "600", color: colors.dark, textAlign: "center" },
+});
