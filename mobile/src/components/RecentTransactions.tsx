@@ -4,11 +4,13 @@ import { useFocusEffect } from "expo-router";
 import { apiGet } from "../api/client";
 import { colors } from "../constants/theme";
 import TransactionRow, { Transaction } from "../components/TransactionRow";
+import { useRouter } from "expo-router";
 
 export default function RecentTransactions() {
   const [items, setItems] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const router = useRouter();
 
   // reloads every time Home comes back into view
   useFocusEffect(
@@ -41,11 +43,17 @@ export default function RecentTransactions() {
         <Text style={styles.note}>No transactions yet.</Text>
       )}
       {items.map((t) => (
-        <TransactionRow key={t.id} t={t} />
-      ))}
+        <TransactionRow
+          key={t.id}
+          t={t}
+          onPress={() =>
+            router.push({ pathname: "/receipt", params: { tx: JSON.stringify(t) } })
+          }
+        />
+  ))}
     </View>
   );
-}
+} 
 
 const styles = StyleSheet.create({
   note: { textAlign: "center", color: colors.textMuted, marginBottom: 10 },
