@@ -14,7 +14,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import PasswordInput from "../components/PasswordInput";
 import { apiPost } from "../api/client";
-import { colors } from "../constants/theme";
+import { Palette } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 
 const FIELD_LABELS: Record<string, string> = {
   full_name: "Full name",
@@ -31,6 +32,8 @@ const FIELD_LABELS: Record<string, string> = {
 
 export default function Register() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [formData, setFormData] = useState({
     full_name: "",
     username: "",
@@ -174,33 +177,39 @@ export default function Register() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  title: { fontSize: 28, fontWeight: "bold", color: colors.text },
-  subtitle: { fontSize: 15, color: colors.textMuted, marginTop: 4, marginBottom: 24 },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 16,
-    color: colors.text,
-    marginBottom: 14,
-  },
-  errorBox: { marginBottom: 14, gap: 6 },
-  errorRow: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  errorText: { color: colors.error, fontSize: 14, flexShrink: 1 },
-  button: {
-    backgroundColor: colors.primary,
-    padding: 16,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 6,
-  },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  loginRow: { flexDirection: "row", justifyContent: "center", marginTop: 20 },
-  loginText: { color: colors.textMuted, fontSize: 14 },
-  linkText: { color: colors.primary, fontSize: 14, fontWeight: "600" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: { flexGrow: 1, justifyContent: "center", padding: 24 },
+    title: { fontSize: 28, fontWeight: "bold", color: colors.text },
+    subtitle: {
+      fontSize: 15,
+      color: colors.textMuted,
+      marginTop: 4,
+      marginBottom: 24,
+    },
+    input: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 14,
+      fontSize: 16,
+      color: colors.text,
+      marginBottom: 14,
+    },
+    errorBox: { marginBottom: 14, gap: 6 },
+    errorRow: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+    errorText: { color: colors.error, fontSize: 14, flexShrink: 1 },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 10,
+      alignItems: "center",
+      marginTop: 6,
+    },
+    buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+    loginRow: { flexDirection: "row", justifyContent: "center", marginTop: 20 },
+    loginText: { color: colors.textMuted, fontSize: 14 },
+    linkText: { color: colors.primary, fontSize: 14, fontWeight: "600" },
+  });

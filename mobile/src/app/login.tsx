@@ -14,10 +14,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { apiPost } from "../api/client";
 import { saveItem } from "../utils/storage";
-import { colors } from "../constants/theme";
+import { Palette } from "../constants/theme";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 
 export default function Login() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -136,51 +139,66 @@ export default function Login() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  header: { marginBottom: 32 },
-  title: { fontSize: 28, fontWeight: "bold", color: colors.text },
-  subtitle: { fontSize: 15, color: colors.textMuted, marginTop: 4 },
-  label: { fontSize: 14, fontWeight: "600", color: colors.text, marginBottom: 6 },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 16,
-    color: colors.text,
-    marginBottom: 16,
-  },
-  passwordRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    marginBottom: 12,
-  },
-  passwordInput: { flex: 1, paddingVertical: 14, fontSize: 16, color: colors.text },
-  forgotLink: { alignSelf: "flex-end", marginBottom: 16 },
-  linkText: { color: colors.primary, fontSize: 14, fontWeight: "600" },
-  errorBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginBottom: 16,
-  },
-  errorText: { color: colors.error, fontSize: 14, flexShrink: 1 },
-  button: {
-    backgroundColor: colors.primary,
-    padding: 16,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 4,
-  },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  registerRow: { flexDirection: "row", justifyContent: "center", marginTop: 20 },
-  registerText: { color: colors.textMuted, fontSize: 14 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: { flexGrow: 1, justifyContent: "center", padding: 24 },
+    header: { marginBottom: 32 },
+    title: { fontSize: 28, fontWeight: "bold", color: colors.text },
+    subtitle: { fontSize: 15, color: colors.textMuted, marginTop: 4 },
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: 6,
+    },
+    input: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 14,
+      fontSize: 16,
+      color: colors.text,
+      marginBottom: 16,
+    },
+    passwordRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      marginBottom: 12,
+    },
+    passwordInput: {
+      flex: 1,
+      paddingVertical: 14,
+      fontSize: 16,
+      color: colors.text,
+    },
+    forgotLink: { alignSelf: "flex-end", marginBottom: 16 },
+    linkText: { color: colors.primary, fontSize: 14, fontWeight: "600" },
+    errorBox: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginBottom: 16,
+    },
+    errorText: { color: colors.error, fontSize: 14, flexShrink: 1 },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 10,
+      alignItems: "center",
+      marginTop: 4,
+    },
+    buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+    registerRow: {
+      flexDirection: "row",
+      justifyContent: "center",
+      marginTop: 20,
+    },
+    registerText: { color: colors.textMuted, fontSize: 14 },
+  });
