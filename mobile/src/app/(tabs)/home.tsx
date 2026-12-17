@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiGet } from "../../api/client";
 import { getItem, removeItem, saveItem } from "../../utils/storage";
 import { colors } from "../../constants/theme";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import RecentTransactions from "../../components/RecentTransactions";
+import { useFocusEffect, useRouter } from "expo-router";
 
 type Service = {
   label: string;
@@ -41,9 +41,11 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [showBalance, setShowBalance] = useState(true);
 
-  useEffect(() => {
+  useFocusEffect(
+  useCallback(() => {
     getItem("balance_hidden").then((v) => setShowBalance(v !== "true"));
-  }, []);
+  }, [])
+);
 
   const toggleBalance = async () => {
     const next = !showBalance;
