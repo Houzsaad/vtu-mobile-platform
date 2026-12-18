@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Href, useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiGet } from "../../api/client";
 import { getItem, removeItem, saveItem } from "../../utils/storage";
@@ -10,15 +10,17 @@ import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import RecentTransactions from "../../components/RecentTransactions";
 
+
 type Service = {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
   active: boolean;
+  route?: string;
 };
 
 const SERVICES: Service[] = [
   { label: "Data", icon: "wifi", active: true },
-  { label: "Airtime", icon: "call", active: true },
+  { label: "Airtime", icon: "call", active: true, route: "/airtime" },
   { label: "Swap Airtime", icon: "swap-horizontal", active: false },
   { label: "Electricity", icon: "flash", active: false },
   { label: "Cable TV", icon: "tv-outline", active: false },
@@ -80,9 +82,12 @@ export default function Home() {
     }
   }, [router]);
 
-  useEffect(() => {
-    loadProfile();
-  }, [loadProfile]);
+  // reloads the balance every time Home comes back into view
+  useFocusEffect(
+    useCallback(() => {
+      loadProfile();
+    }, [loadProfile])
+  );
 
   const firstName = profile?.full_name?.split(" ")[0] ?? "";
 
@@ -155,7 +160,7 @@ export default function Home() {
             key={s.label}
             disabled={!s.active}
             onPress={() => {
-              // wired up when we build the Data / Airtime screens
+              if (s.route) router.push(s.route as Href);
             }}
             style={styles.tileWrap}
           >
