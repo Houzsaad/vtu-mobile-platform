@@ -19,7 +19,7 @@ type Service = {
 };
 
 const SERVICES: Service[] = [
-  { label: "Data", icon: "wifi", active: true },
+  { label: "Data", icon: "wifi", active: true, route: "/data" },
   { label: "Airtime", icon: "call", active: true, route: "/airtime" },
   { label: "Swap Airtime", icon: "swap-horizontal", active: false },
   { label: "Electricity", icon: "flash", active: false },
@@ -140,7 +140,12 @@ export default function Home() {
 
         <View style={styles.actionsRow}>
           <QuickAction icon="add" label="Top Up" />
-          <QuickAction icon="wifi" label="Buy Data" />
+          <QuickAction
+            icon="wifi"
+            label="Buy Data"
+            onPress={() => router.push("/data")}
+          />
+
           <QuickAction
             icon="time-outline"
             label="History"
