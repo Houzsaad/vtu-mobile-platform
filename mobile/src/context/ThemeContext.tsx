@@ -6,8 +6,12 @@ import {
   useMemo,
   useState,
 } from "react";
+import * as SplashScreen from "expo-splash-screen";
 import { Palette, darkColors, lightColors } from "../constants/theme";
 import { getItem, saveItem } from "../utils/storage";
+
+// keep the splash screen up until the saved theme is loaded
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 type Mode = "light" | "dark";
 
@@ -27,11 +31,17 @@ const ThemeContext = createContext<ThemeValue>({
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("light");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    getItem("theme_mode").then((saved) => {
-      if (saved === "dark" || saved === "light") setMode(saved);
-    });
+    getItem("theme_mode")
+      .then((saved) => {
+        if (saved === "dark" || saved === "light") setMode(saved);
+      })
+      .finally(() => {
+        setReady(true);
+        SplashScreen.hideAsync().catch(() => {});
+      });
   }, []);
 
   const toggleTheme = () => {
@@ -46,6 +56,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     isDark: mode === "dark",
     toggleTheme,
   };
+
+  if (!ready) return null;
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
