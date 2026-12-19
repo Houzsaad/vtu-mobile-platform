@@ -1,13 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  Easing,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Href, useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,6 +9,7 @@ import { Palette } from "../../constants/theme";
 import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import RecentTransactions from "../../components/RecentTransactions";
+
 
 type Service = {
   label: string;
@@ -168,16 +161,8 @@ export default function Home() {
         {error ? <Text style={styles.cardError}>{error}</Text> : null}
 
         <View style={styles.actionsRow}>
-          <QuickAction
-            icon="add"
-            label="Top Up"
-            onPress={() => router.push("/fund")}
-          />
-          <QuickAction
-            icon="wifi"
-            label="Buy Data"
-            onPress={() => router.push("/data" as Href)}
-          />
+          <QuickAction icon="add" label="Top Up" />
+          <QuickAction icon="wifi" label="Buy Data" />
           <QuickAction
             icon="time-outline"
             label="History"
