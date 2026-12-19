@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Easing,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Href, useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,13 +17,14 @@ import { Palette } from "../../constants/theme";
 import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import RecentTransactions from "../../components/RecentTransactions";
-
+import * as Contacts from "expo-contacts";
 
 type Service = {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
   active: boolean;
   route?: string;
+  
 };
 
 const SERVICES: Service[] = [
@@ -45,6 +54,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [showBalance, setShowBalance] = useState(true);
+  
 
   // spinning refresh icon
   const spin = useRef(new Animated.Value(0)).current;
