@@ -6,6 +6,7 @@
     "@expo/ui": "~58.2.0",
     "@expo/vector-icons": "^15.0.2",
     "expo": "~58.1.4",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",

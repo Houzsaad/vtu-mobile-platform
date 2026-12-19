@@ -134,7 +134,11 @@ export default function Home() {
         {error ? <Text style={styles.cardError}>{error}</Text> : null}
 
         <View style={styles.actionsRow}>
-          <QuickAction icon="add" label="Top Up" />
+          <QuickAction
+            icon="add"
+            label="Top Up"
+            onPress={() => router.push("/fund")}
+        />
           <QuickAction icon="wifi" label="Buy Data" />
           <QuickAction
             icon="time-outline"
@@ -146,7 +150,7 @@ export default function Home() {
 
       {/* Services */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <Text style={styles.sectionTitle}>Our Services</Text>
       </View>
 
       <View style={styles.grid}>
