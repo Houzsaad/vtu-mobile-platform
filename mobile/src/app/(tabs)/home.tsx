@@ -188,7 +188,7 @@ export default function Home() {
           />
         </View>
       </View>
-
+      
       {/* Services */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Our Services</Text>
