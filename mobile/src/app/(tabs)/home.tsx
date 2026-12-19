@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Easing,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Href, useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiGet } from "../../api/client";
 import { getItem, removeItem, saveItem } from "../../utils/storage";
@@ -14,11 +22,12 @@ type Service = {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
   active: boolean;
+  route?: string;
 };
 
 const SERVICES: Service[] = [
-  { label: "Data", icon: "wifi", active: true },
-  { label: "Airtime", icon: "call", active: true },
+  { label: "Data", icon: "wifi", active: true, route: "/data" },
+  { label: "Airtime", icon: "call", active: true, route: "/airtime" },
   { label: "Swap Airtime", icon: "swap-horizontal", active: false },
   { label: "Electricity", icon: "flash", active: false },
   { label: "Cable TV", icon: "tv-outline", active: false },
@@ -43,6 +52,31 @@ export default function Home() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [showBalance, setShowBalance] = useState(true);
+
+  // spinning refresh icon
+  const spin = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!refreshing) {
+      spin.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.timing(spin, {
+        toValue: 1,
+        duration: 800,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [refreshing, spin]);
+
+  const rotate = spin.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"],
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -80,9 +114,12 @@ export default function Home() {
     }
   }, [router]);
 
-  useEffect(() => {
-    loadProfile();
-  }, [loadProfile]);
+  // reloads the balance every time Home comes back into view
+  useFocusEffect(
+    useCallback(() => {
+      loadProfile();
+    }, [loadProfile])
+  );
 
   const firstName = profile?.full_name?.split(" ")[0] ?? "";
 
@@ -112,7 +149,7 @@ export default function Home() {
               ? "₦ ..."
               : showBalance
               ? formatNaira(profile.wallet_balance)
-              : "₦ ••••"}
+              : "•••"}
           </Text>
           <Pressable onPress={toggleBalance} hitSlop={10}>
             <Ionicons
@@ -121,32 +158,37 @@ export default function Home() {
               color="#fff"
             />
           </Pressable>
-          <Pressable onPress={loadProfile} hitSlop={10} disabled={refreshing}>
-            <Ionicons
-              name="refresh"
-              size={24}
-              color="#fff"
-              style={{ opacity: refreshing ? 0.4 : 1 }}
-            />
+          <Pressable onPress={loadProfile} hitSlop={12} disabled={refreshing}>
+            <Animated.View style={{ transform: [{ rotate }] }}>
+              <Ionicons name="refresh" size={24} color="#fff" />
+            </Animated.View>
           </Pressable>
         </View>
 
         {error ? <Text style={styles.cardError}>{error}</Text> : null}
 
         <View style={styles.actionsRow}>
-          <QuickAction icon="add" label="Top Up" />
-          <QuickAction icon="wifi" label="Buy Data" />
+          <QuickAction
+            icon="add"
+            label="Top Up"
+            onPress={() => router.push("/fund")}
+          />
+          <QuickAction
+            icon="wifi"
+            label="Buy Data"
+            onPress={() => router.push("/data" as Href)}
+          />
           <QuickAction
             icon="time-outline"
             label="History"
-            onPress={() => router.push("/history")}
+            onPress={() => router.push("/history" as Href)}
           />
         </View>
       </View>
 
       {/* Services */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <Text style={styles.sectionTitle}>Our Services</Text>
       </View>
 
       <View style={styles.grid}>
@@ -155,7 +197,7 @@ export default function Home() {
             key={s.label}
             disabled={!s.active}
             onPress={() => {
-              // wired up when we build the Data / Airtime screens
+              if (s.route) router.push(s.route as Href);
             }}
             style={styles.tileWrap}
           >

@@ -115,7 +115,7 @@ export default function Profile() {
               ? "₦ ..."
               : showBalance
               ? formatNaira(profile.wallet_balance)
-              : "₦ ••••"}
+              : "•••"}
           </Text>
           <Pressable onPress={toggleBalance} hitSlop={10}>
             <Ionicons
