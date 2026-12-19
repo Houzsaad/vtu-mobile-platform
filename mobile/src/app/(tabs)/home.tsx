@@ -17,7 +17,6 @@ import { Palette } from "../../constants/theme";
 import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import RecentTransactions from "../../components/RecentTransactions";
-import * as Contacts from "expo-contacts";
 
 type Service = {
   label: string;
@@ -144,6 +143,7 @@ export default function Home() {
           <Text style={styles.greeting}>Hey, {firstName || "there"}</Text>
           <Ionicons name="notifications" size={24} color="#fff" />
         </View>
+      
 
         <Text style={styles.balanceLabel}>Wallet Balance</Text>
         <View style={styles.balanceRow}>
@@ -171,8 +171,16 @@ export default function Home() {
         {error ? <Text style={styles.cardError}>{error}</Text> : null}
 
         <View style={styles.actionsRow}>
-          <QuickAction icon="add" label="Top Up" />
-          <QuickAction icon="wifi" label="Buy Data" />
+          <QuickAction
+            icon="add"
+            label="Top Up"
+            onPress={() => router.push("/fund")}
+          />
+          <QuickAction
+            icon="wifi"
+            label="Buy Data"
+            onPress={() => router.push("/data")}
+          />
           <QuickAction
             icon="time-outline"
             label="History"
