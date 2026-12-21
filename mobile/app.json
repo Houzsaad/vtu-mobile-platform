@@ -12,19 +12,11 @@
     },
     "android": {
       "package": "ng.com.anasdatasub",
-      "adaptiveIcon": {
-        "backgroundColor": "#0B0B0C",
-        "foregroundImage": "./assets/images/android-icon-foreground.png"
-      },
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.READ_CONTACTS",
-        "android.permission.WRITE_CONTACTS"
-      ]
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -32,7 +24,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#0B0B0C",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/icon.png",
           "imageWidth": 200
         }
       ],
@@ -49,16 +41,6 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    },
-    "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
-      "eas": {
-        "projectId": "f0630aaf-c412-468a-a857-3eed3b650792"
-      }
     }
   }
 }
