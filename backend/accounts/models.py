@@ -2,9 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.contrib.auth.hashers import make_password, check_password
 from django.db import models
-
-from .validators import validate_full_name, validate_username
-
+from .validators import validate_full_name
 
 
 import hashlib
@@ -25,7 +23,7 @@ class User(AbstractUser):
     full_name = models.CharField(max_length=150, validators=[validate_full_name] )
     email = models.EmailField(unique=True)
     phone_number = models.CharField(
-        max_length=11, validators=[phone_validator]
+        max_length=11, unique=True, validators=[phone_validator]
     )
     pin_hash = models.CharField(max_length=128, blank=True, null=True)
 
@@ -38,7 +36,7 @@ class User(AbstractUser):
         return check_password(raw_pin, self.pin_hash)
 
     def __str__(self):
-        return self.username
+        return self.full_name
 
 
 class OTPCode(models.Model):

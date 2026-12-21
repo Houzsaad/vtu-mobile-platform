@@ -7,9 +7,9 @@ def validate_full_name(value):
         raise ValidationError("Full name can only contain letters, spaces, and apostrophes.")
 
 
-def validate_username(value):
-    if not re.match(r"^[A-Za-z0-9]+$", value):
-        raise ValidationError("Username can only contain letters and numbers.")
+# def validate_username(value):
+#     if not re.match(r"^[A-Za-z0-9]+$", value):
+#         raise ValidationError("Username can only contain letters and numbers.")
 
 
 class ComplexPasswordValidator:

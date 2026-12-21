@@ -41,7 +41,7 @@ class RegisterView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         return Response(
-            {"message": "Registration successful.", "username": user.username},
+            {"message": "Registration successful."},
             status=status.HTTP_201_CREATED,
         )
 
@@ -79,8 +79,6 @@ class ChangePinView(generics.GenericAPIView):
         return Response({"message": "Transaction PIN changed successfully."}, status=status.HTTP_200_OK)
 
 
-
-
 class ForgotPasswordRequestView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -107,9 +105,6 @@ class ForgotPasswordRequestView(APIView):
                 pass  # never reveal failures or whether the account exists
 
         return Response({"message": "If that email is registered, a reset code has been sent."})
-
-
-
 
 
 class ForgotPasswordConfirmView(APIView):
@@ -146,8 +141,3 @@ class ForgotPasswordConfirmView(APIView):
         return Response({"message": "Password reset successful. You can now log in."})
 
 # Create your views here.
-
-
-
-
-
