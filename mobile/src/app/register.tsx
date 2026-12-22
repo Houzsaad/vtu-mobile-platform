@@ -19,7 +19,6 @@ import { useTheme, useThemedStyles } from "../context/ThemeContext";
 
 const FIELD_LABELS: Record<string, string> = {
   full_name: "Full name",
-  username: "Username",
   email: "Email",
   phone_number: "Phone number",
   password: "Password",
@@ -36,7 +35,6 @@ export default function Register() {
   const styles = useThemedStyles(makeStyles);
   const [formData, setFormData] = useState({
     full_name: "",
-    username: "",
     email: "",
     phone_number: "",
     password: "",
@@ -54,10 +52,15 @@ export default function Register() {
     text.replace(/\D/g, "").slice(0, max);
 
   const handleSubmit = async () => {
+    if (loading) return;
     setLoading(true);
     setErrors({});
     try {
-      await apiPost("/api/accounts/register/", formData);
+      await apiPost("/api/accounts/register/", {
+        ...formData,
+        email: formData.email.trim(),
+        full_name: formData.full_name.trim(),
+      });
       router.replace("/login");
     } catch (e: any) {
       setErrors(e?.data || { detail: "Something went wrong, try again" });
@@ -86,17 +89,10 @@ export default function Register() {
           style={styles.input}
         />
         <TextInput
-          placeholder="Username"
-          placeholderTextColor={colors.textMuted}
-          autoCapitalize="none"
-          value={formData.username}
-          onChangeText={(t) => setField("username", t)}
-          style={styles.input}
-        />
-        <TextInput
           placeholder="Email"
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
+          autoCorrect={false}
           keyboardType="email-address"
           value={formData.email}
           onChangeText={(t) => setField("email", t)}
