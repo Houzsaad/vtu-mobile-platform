@@ -4,7 +4,7 @@ from rest_framework.test import APITestCase
 
 User = get_user_model()
 
-REGISTER_URL = "/api/accounts/register/" 
+REGISTER_URL = "/api/accounts/register/"
 LOGIN_URL = "/api/accounts/login/"        
 
 PASSWORD = "Str0ng!Pass1"
@@ -14,7 +14,7 @@ def register_payload(**overrides):
     data = {
         "full_name": "Test User",
         "email": "test@example.com",
-        "phone_number": "08011234511",
+        "phone_number": "08012345678",
         "password": PASSWORD,
         "confirm_password": PASSWORD,
         "pin": "1234",
@@ -30,7 +30,7 @@ class RegisterTests(APITestCase):
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.assertNotIn("username", res.data)
         user = User.objects.get(email="test@example.com")
-        self.assertTrue(user.username)
+        self.assertTrue(user.username)  # hidden internal username exists
 
     def test_duplicate_phone_rejected(self):
         self.client.post(REGISTER_URL, register_payload())
@@ -66,13 +66,11 @@ class LoginTests(APITestCase):
         self.assertIn("refresh", res.data)
 
     def test_login_with_email_any_case(self):
-        res = self._login("test@example.com")
+        res = self._login("TEST@Example.com")
         self.assertEqual(res.status_code, status.HTTP_200_OK)
 
     def test_login_with_phone(self):
-        print("PHONES IN DB:", list(User.objects.values_list("phone_number", flat=True)))
         res = self._login("08012345678")
-        print("RESPONSE:", res.status_code, res.data)
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn("access", res.data)
 
