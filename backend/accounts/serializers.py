@@ -1,14 +1,14 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from .models import User
-from .validators import validate_full_name, validate_username
+from .validators import validate_full_name
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from wallet.models import Wallet
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
-
+import uuid
 User = get_user_model()
 
 
@@ -18,21 +18,13 @@ class RegisterSerializer(serializers.ModelSerializer):
     pin = serializers.CharField(write_only=True, min_length=4, max_length=4)
     confirm_pin = serializers.CharField(write_only=True, min_length=4, max_length=4)
     full_name = serializers.CharField(validators=[validate_full_name])
-    username = serializers.CharField(validators=[validate_username])
 
     class Meta:
         model = User
         fields = [
-            'full_name', 'username', 'email', 'phone_number',
+            'full_name', 'email', 'phone_number',
             'password', 'confirm_password', 'pin', 'confirm_pin',
         ]
-
-      #  read_only_fields = ['username', 'email', 'pin', 'wallet', 'passsord']
-
-    def validate_username(self, value):
-        if User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("This username is already taken.")
-        return value
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
@@ -62,6 +54,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         password = validated_data.pop('password')
 
         user = User(**validated_data)
+        user.username = f"u{uuid.uuid4().hex[:20]}"
         user.set_password(password)
         user.set_pin(pin)
         user.save()
@@ -70,9 +63,30 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(TokenObtainPairSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['identifier'] = serializers.CharField(write_only=True, required=False)
+        self.fields[self.username_field].required = False
+
     def validate(self, attrs):
+        attrs = dict(attrs)
+        identifier = (attrs.pop('identifier', '') or '').strip()
+
+        if not identifier and not attrs.get(self.username_field):
+            raise serializers.ValidationError(
+                {"identifier": "Enter your email or phone number."}
+            )
+
+        if identifier:
+            if '@' in identifier:
+                user = User.objects.filter(email__iexact=identifier).first()
+            else:
+                user = User.objects.filter(phone_number=identifier).first()
+            # wrong identifier gives the same error as a wrong password
+            attrs[self.username_field] = user.username if user else ''
+
         data = super().validate(attrs)
-        wallet, _ = Wallet.objects.get_or_create(user=self.user)
+        Wallet.objects.get_or_create(user=self.user)
         data['full_name'] = self.user.full_name
         data['username'] = self.user.username
         data['wallet_balance'] = str(self.user.wallet.balance)
