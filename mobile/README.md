@@ -1,56 +1,173 @@
-# Welcome to your Expo app 👋
+# AnasDataSub Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Android app for **AnasDataSub**, a data and airtime (VTU) platform. It is built with React Native and Expo, and talks to the same Django REST API as the website, so accounts, wallets and transactions are shared between both.
 
-## Get started
+> Part of the `vtu-fresh` monorepo: `backend/` (Django REST API), `frontend/` (React website) and `mobile/` (this app).
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Onboarding**: a three-slide intro shown once on first launch, before login or registration
+- **Accounts**: register with full name, email, phone number, password and a 4-digit transaction PIN; log in with email or phone number plus password; forgot password with an emailed 6-digit code; change password; change transaction PIN
+- **Home dashboard**: wallet balance (show/hide and refresh), quick actions, services grid, announcements and recent transactions
+- **Buy airtime**: network picker, amount presets, contact picker, PIN confirmation
+- **Buy data**: network, plan type and plan list loaded from the API, contact picker, PIN confirmation
+- **Fund wallet**: bank transfer to a temporary account, with a copy button, an expiry countdown and automatic status checking until the wallet is credited
+- **Transaction history**: paginated list with Successful, Pending, Failed and Refunded states
+- **Receipts**: tap any transaction to open a receipt, and share it as an image (WhatsApp and others)
+- **Profile**: balance, change password, change PIN, customer care on WhatsApp, dark mode switch, logout
+- **Light and dark mode**: manual toggle, remembered between launches
+- **Stay signed in**: the session is kept in secure storage, so users go straight to Home on later launches
 
-2. Start the app
+Services such as Electricity, Cable TV and Exams are shown as "Soon" and are not clickable yet.
 
-   ```bash
-   npx expo start
-   ```
+## Tech stack
 
-In the output, you'll find options to open the app in a
+- [Expo](https://expo.dev) (React Native) with [Expo Router](https://docs.expo.dev/router/introduction/) for file-based navigation and typed routes
+- TypeScript
+- `expo-secure-store` for tokens, `expo-contacts` for the contact picker, `expo-clipboard`, `expo-sharing` and `react-native-view-shot` for receipts
+- `@expo/vector-icons` (Ionicons)
+- A small custom theme context for light and dark mode, with no UI library
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Project structure
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+mobile/
+├── app.json                  App name, package ID, icon, plugins and permissions
+├── eas.json                  EAS Build profiles
+├── assets/images/            App icon (icon.png)
+└── src/
+    ├── app/                  Screens (Expo Router)
+    │   ├── _layout.tsx       Root stack and theme provider
+    │   ├── index.tsx         Startup: decides between onboarding, login and home
+    │   ├── onboarding.tsx
+    │   ├── login.tsx
+    │   ├── register.tsx
+    │   ├── forgot-password.tsx
+    │   ├── airtime.tsx
+    │   ├── data.tsx
+    │   ├── fund.tsx
+    │   ├── history.tsx
+    │   ├── receipt.tsx
+    │   ├── change-password.tsx
+    │   ├── change-pin.tsx
+    │   └── (tabs)/           Bottom tabs: home, wallet, profile
+    ├── api/client.ts         apiGet / apiPost helpers
+    ├── components/           NetworkPicker, PinSheet, ContactPicker, PasswordInput,
+    │                         TransactionRow, RecentTransactions, AnnouncementBanner
+    ├── constants/            config.ts (API URL, app name, support number) and theme.ts
+    ├── context/              ThemeContext.tsx
+    └── utils/storage.ts      Secure storage wrapper
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Only files in `src/app/` become screens. Helpers, components and constants live outside it on purpose.
 
-### Other setup steps
+## Getting started
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+**Requirements:** Node.js (LTS), and the Expo Go app on an Android phone for development.
 
-## Learn more
+```bash
+cd mobile
+npm install
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Scan the QR code with Expo Go. The phone and the computer must be on the same Wi-Fi network.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+After adding a new screen file, restart with a clean cache so the route is registered:
 
-## Join the community
+```bash
+npx expo start -c
+```
 
-Join our community of developers creating universal apps.
+## Configuration
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Edit `src/constants/config.ts`:
+
+| Constant | Purpose |
+| --- | --- |
+| `API_BASE_URL` | Base URL of the Django backend |
+| `APP_NAME` | Name shown at the top of shared receipts |
+| `CUSTOMER_CARE_WHATSAPP` | WhatsApp number (digits only, with country code) used by the Customer care link |
+
+The app contains no secret keys. Payment provider keys and VTU provider keys stay on the backend.
+
+## API endpoints used
+
+| Area | Endpoint |
+| --- | --- |
+| Accounts | `POST /api/accounts/register/`, `POST /api/accounts/login/` (body: `identifier`, `password`), `GET /api/accounts/profile/` |
+| Password | `POST /api/accounts/forgot-password/`, `POST /api/accounts/forgot-password/confirm/`, `POST /api/accounts/change-password/` |
+| PIN | `POST /api/accounts/change-pin/` |
+| Wallet | `GET /api/wallet/transactions/?page=` |
+| Airtime | `POST /api/wallet/airtime/purchase/` |
+| Data | `GET /api/wallet/data/plan-types/?network=`, `GET /api/wallet/data/plans/?network=&plan_type=`, `POST /api/wallet/data/purchase/` |
+| Funding | `POST /api/funding/initiate/`, `GET /api/funding/{reference}/` |
+| Announcements | `GET /api/announcements/` |
+
+Authenticated requests send `Authorization: Bearer <access token>`. The backend free tier can sleep, so the first request after a quiet period may take up to a minute.
+
+### Registration
+<p align="center"><img src="registration-page.png" width="390"/></p>
+
+### Login
+<p align="center"><img src="login-page.png" width="390"/></p>
+
+### Home Page
+<p align="center"><img src="home-page.png" width="390"/></p>
+
+### Buy Airtime
+<p align="center"><img src="buy-airtime-page.png" width="390"/></p>
+
+### Buy Airtime
+<p align="center"><img src="confrim-purchase-page.png" width="390"/></p>
+
+
+### Transaction History
+<p align="center"><img src="trsansaction.png" width="390"/></p>
+
+
+
+
+## Security notes
+
+- Access and refresh tokens are stored with `expo-secure-store`, not plain storage.
+- Every airtime and data purchase asks for the 4-digit transaction PIN, which is checked by the backend.
+- A 401 response signs the user out. Network or server errors do not.
+- A purchase that fails with a network or server error is reported as "unconfirmed, check History" instead of inviting a blind retry, because it may have gone through.
+- Shared receipts show only that transaction's details and never the wallet balance.
+- API responses must never include provider costs or raw provider replies. Anything the API returns can be read from the app's network traffic.
+
+## Building an APK
+
+Builds run on Expo's servers through [EAS Build](https://docs.expo.dev/build/introduction/).
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview
+```
+
+The `preview` profile produces an installable `.apk`. When the build finishes, open the link on an Android phone and install it. Free-plan builds are queued and limited each month, so batch changes into one build.
+
+- App name: `AnasDataSub`
+- Android package ID: `ng.com.anasdatasub` (permanent once published)
+- Use the `production` profile for a Play Store bundle (`.aab`). EAS manages the signing key, so download a backup copy of it before publishing.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| "Unmatched route" after adding a screen | Stop the server and run `npx expo start -c`, then fully close and reopen Expo Go |
+| Red type error on `router.push("/new-screen")` | Same cause: restart the dev server so route types regenerate, then run "TypeScript: Restart TS Server" in VS Code |
+| Icons blank in Expo Go | The phone could not download the icon font from the dev server. Check both devices are on the same Wi-Fi, clear Expo Go's cache, and restart. The installed APK bundles the fonts, so it does not happen there |
+| Contact picker shows nothing in Expo Go | Check the Contacts permission for Expo Go in phone settings. The built app asks for it automatically |
+| Preview the onboarding on a phone that is already logged in | Set `FORCE_ONBOARDING = true` in `src/app/index.tsx`, then set it back to `false` |
+
+## Known limitations and roadmap
+
+- Push notifications are not in the mobile app yet (the website has web push)
+- Forgot transaction PIN is not built yet
+- Plan names on receipts need the backend to return a `description` field on transactions. Until then receipts show "Data" or "Airtime"
+- There is no refresh-token flow yet: when the access token expires, the user is signed out and logs in again
+- Electricity, Cable TV, Exams, Betting, Swap Airtime and Data Card are placeholders
+- Offline mode and biometric unlock are not implemented
