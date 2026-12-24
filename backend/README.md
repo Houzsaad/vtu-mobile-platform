@@ -7,9 +7,9 @@ The React frontend (an installable PWA) lives in `/frontend` and talks to this A
 ## Features
 
 **Accounts**
-- Register, login (username + password, JWT), logout, profile
-- Change password and change transaction PIN (the new value cannot match the current one)
-- Forgot password: one-time code by email, 10-minute expiry, 5 attempts, single use
+- Register, login (email or phone number and password, JWT), logout, profile
+- Change password and change transaction PIN (the new password can't match the current one)
+- Forgot password: one-time code by email, 10-minute expiry, 5 attempts per hour, single use
 - Transaction PIN: exactly 4 digits, stored hashed, separate from the login password
 
 **Wallet and purchases**
@@ -163,7 +163,6 @@ Raw schema: /api/schema/
 - Password: at least 8 characters, with a lowercase letter, an uppercase letter, a number and a special character.
 - Transaction PIN: exactly 4 digits, numeric only, stored hashed.
 - Full name: letters, spaces and apostrophes only (for example Sa'ad).
-- Username: letters and numbers only, unique.
 
 ## Known limitations
 

@@ -171,3 +171,7 @@ The `preview` profile produces an installable `.apk`. When the build finishes, o
 - There is no refresh-token flow yet: when the access token expires, the user is signed out and logs in again
 - Electricity, Cable TV, Exams, Betting, Swap Airtime and Data Card are placeholders
 - Offline mode and biometric unlock are not implemented
+
+## Author
+
+**Huzaifa Sa'ad** ([@Houzsaad](https://github.com/Houzsaad))
