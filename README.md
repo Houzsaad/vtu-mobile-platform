@@ -39,12 +39,14 @@ Details are in [`backend/README.md`](./backend/README.md).
 vtu-mobile-platform/
 ├── backend/      # Django REST API: see backend/README.md
 ├── frontend/     # React (Vite) PWA: see frontend/README.md
+├── mobile/       # React Native Expo: see mobile/README.md
 ├── docs/         # planning notes, API contracts
 └── .github/      # CI workflow for the backend
 ```
 
 - **Backend setup, environment variables, deployment and admin guide:** [`backend/README.md`](./backend/README.md)
 - **Frontend setup and screens:** [`frontend/README.md`](./frontend/README.md)
+- **Mobile setup and screens:** [`mobile/README.md`](./mobile/README.md)
 
 ## Tech stack
 
@@ -81,6 +83,13 @@ python manage.py runserver
 cd frontend
 npm install
 npm run dev
+```
+
+**Mobile:**
+```bash
+cd mobile
+npm install
+npx expo start
 ```
 
 The frontend needs a `frontend/.env` file with `VITE_API_URL=http://127.0.0.1:8000/api` (and `VITE_VAPID_PUBLIC_KEY` if you want push notifications), and the backend needs a `backend/.env` file. The variables are listed in each folder's README. Never commit `.env` files or private keys.
