@@ -1,4 +1,5 @@
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
+import { isUnlocked } from "../../utils/session";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -19,6 +20,7 @@ const icon =
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  if (!isUnlocked()) return <Redirect href="/" />;
 
   return (
     <Tabs

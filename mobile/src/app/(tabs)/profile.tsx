@@ -16,6 +16,7 @@ import { getItem, removeItem, saveItem } from "../../utils/storage";
 import { CUSTOMER_CARE_WHATSAPP } from "../../constants/config";
 import { Palette } from "../../constants/theme";
 import { useTheme, useThemedStyles } from "../../context/ThemeContext";
+import { setUnlocked } from "../../utils/session";
 
 const formatNaira = (value: string | number) =>
   "₦" +
@@ -28,6 +29,8 @@ const clearSession = async () => {
   await removeItem("access_token");
   await removeItem("refresh_token");
   await removeItem("user");
+  await removeItem("login_identifier");
+  setUnlocked(false);
 };
 
 export default function Profile() {

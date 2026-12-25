@@ -16,6 +16,7 @@ import { apiPost } from "../api/client";
 import { saveItem } from "../utils/storage";
 import { Palette } from "../constants/theme";
 import { useTheme, useThemedStyles } from "../context/ThemeContext";
+import { setUnlocked } from "../utils/session";
 
 const firstMessage = (data: any): string => {
   if (!data) return "";
@@ -54,6 +55,8 @@ export default function Login() {
       await saveItem("access_token", res.access);
       await saveItem("refresh_token", res.refresh);
       await saveItem("user", JSON.stringify(res));
+      await saveItem("login_identifier", identifier.trim());
+      setUnlocked(true);
       router.replace("/home");
     } catch (e: any) {
       if (e?.status === 400 || e?.status === 401) {
