@@ -18,6 +18,8 @@ from .services import (
 
 from django.conf import settings
 
+from siteconfig.models import ProviderSettings
+
 
 class TransactionPagination(PageNumberPagination):
     page_size = 20
@@ -71,7 +73,8 @@ class DataPlanListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        plans = DataPlan.objects.filter(is_active=True, provider=settings.VTU_PROVIDER)
+        # plans = DataPlan.objects.filter(is_active=True, provider=settings.VTU_PROVIDER)
+        plans = DataPlan.objects.filter(is_active=True, provider=ProviderSettings.load().data_provider)
         network = request.query_params.get('network')
         if network:
             plans = plans.filter(network=network)
@@ -122,7 +125,8 @@ class DataPlanTypesView(APIView):
     def get(self, request):
         network = request.query_params.get("network", "").lower()
         labels = (DataPlan.objects
-                  .filter(provider=settings.VTU_PROVIDER, is_active=True, network=network)
+                #   .filter(provider=settings.VTU_PROVIDER, is_active=True, network=network)
+                  .filter(provider=ProviderSettings.load().data_provider, is_active=True, network=network)
                   .exclude(plan_type="")
                   .values_list("plan_type", flat=True)
                   .distinct())
