@@ -135,11 +135,11 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
 }
 
-VTU_PROVIDER = os.getenv("VTU_PROVIDER", "vtpass")
-VTPASS_BASE_URL = os.getenv("VTPASS_BASE_URL", "https://sandbox.vtpass.com/api")
-VTPASS_API_KEY = os.getenv("VTPASS_API_KEY")
-VTPASS_PUBLIC_KEY = os.getenv("VTPASS_PUBLIC_KEY")
-VTPASS_SECRET_KEY = os.getenv("VTPASS_SECRET_KEY")
+# VTU_PROVIDER = os.getenv("VTU_PROVIDER", "vtpass")
+# VTPASS_BASE_URL = os.getenv("VTPASS_BASE_URL", "https://sandbox.vtpass.com/api")
+# VTPASS_API_KEY = os.getenv("VTPASS_API_KEY")
+# VTPASS_PUBLIC_KEY = os.getenv("VTPASS_PUBLIC_KEY")
+# VTPASS_SECRET_KEY = os.getenv("VTPASS_SECRET_KEY")
 
 
 ALLOW_TEST_FUNDING = os.getenv("ALLOW_TEST_FUNDING", "False") == "True"
@@ -147,7 +147,6 @@ ALLOW_TEST_FUNDING = os.getenv("ALLOW_TEST_FUNDING", "False") == "True"
 DODODATA_BASE_URL = os.getenv("DODODATA_BASE_URL", "https://api.dododata.online")
 DODODATA_API_KEY = os.getenv("DODODATA_API_KEY")
 
-VTU_PROVIDER = os.getenv("VTU_PROVIDER", "vtpass")
 
 PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY")
 PAYSTACK_PUBLICK_KEY = os.getenv("PAYSTACK_PUBLICK_KEY")

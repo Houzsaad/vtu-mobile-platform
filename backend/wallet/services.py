@@ -14,6 +14,9 @@ from providers import vtpass
 from django.conf import settings
 from providers import get_provider
 
+
+from siteconfig.models import ProviderSettings
+
 import re
 
 def generate_reference():
@@ -195,7 +198,8 @@ def refund_failed(*, transaction_id):
 
 
 def purchase_airtime(*, wallet_id, network, phone, amount, reference=None):
-    provider_name = settings.VTU_PROVIDER
+    # provider_name = settings.VTU_PROVIDER
+    provider_name = ProviderSettings.load().airtime_provider
     reference = reference or generate_reference()
 
     # 1. Debit + PENDING transaction, committed before any provider calling external provider
@@ -247,7 +251,8 @@ class PlanUnavailable(Exception):
 
 
 def purchase_data(*, wallet_id, plan_id, phone, reference=None):
-    provider_name = settings.VTU_PROVIDER
+    # provider_name = settings.VTU_PROVIDER
+    provider_name = ProviderSettings.load().data_provide
     # Law 3 and 15: the price and availability come from the database
     try:
         plan = DataPlan.objects.get(pk=plan_id, is_active=True, provider=provider_name)
