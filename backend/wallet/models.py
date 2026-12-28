@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from accounts .models import User
 
 
 class Wallet(models.Model):
@@ -11,7 +12,7 @@ class Wallet(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.user.username}'s wallet — ₦{self.balance}"
+        return f"{self.user.full_name}'s wallet — ₦{self.balance}"
 
 
 class Transaction(models.Model):

@@ -41,7 +41,8 @@ INSTALLED_APPS = [
     'wallet',
     'funding',
     'announcements',
-    'notifications'
+    'notifications',
+    'siteconfig'
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
