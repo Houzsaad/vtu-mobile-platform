@@ -12,11 +12,11 @@ import sys
 if 'test' in sys.argv:
     PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
+
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('SECRET_KEY')
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
-# DEBUG=True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
@@ -135,18 +135,17 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
 }
 
-# VTU_PROVIDER = os.getenv("VTU_PROVIDER", "vtpass")
-# VTPASS_BASE_URL = os.getenv("VTPASS_BASE_URL", "https://sandbox.vtpass.com/api")
-# VTPASS_API_KEY = os.getenv("VTPASS_API_KEY")
-# VTPASS_PUBLIC_KEY = os.getenv("VTPASS_PUBLIC_KEY")
-# VTPASS_SECRET_KEY = os.getenv("VTPASS_SECRET_KEY")
+VTU_PROVIDER = os.getenv("VTU_PROVIDER", "dododata")  # or "vtpass" or "smeplug"
 
-
-ALLOW_TEST_FUNDING = os.getenv("ALLOW_TEST_FUNDING", "False") == "True"
+VTPASS_BASE_URL = os.getenv("VTPASS_BASE_URL", "https://sandbox.vtpass.com/api")
+VTPASS_API_KEY = os.getenv("VTPASS_API_KEY")
+VTPASS_PUBLIC_KEY = os.getenv("VTPASS_PUBLIC_KEY")
+VTPASS_SECRET_KEY = os.getenv("VTPASS_SECRET_KEY")
 
 DODODATA_BASE_URL = os.getenv("DODODATA_BASE_URL", "https://api.dododata.online")
 DODODATA_API_KEY = os.getenv("DODODATA_API_KEY")
 
+ALLOW_TEST_FUNDING = os.getenv("ALLOW_TEST_FUNDING", "False") == "True"
 
 PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY")
 PAYSTACK_PUBLICK_KEY = os.getenv("PAYSTACK_PUBLICK_KEY")
@@ -156,7 +155,6 @@ FUNDING_MIN_AMOUNT = 100
 FUNDING_MAX_AMOUNT = 100000
 FUNDING_EXPIRY_MINUTES = 30      # default; clamped to 15 min – 8 hours
 USE_TZ = True
-
 
 APP_NAME = os.environ.get("APP_NAME", "VTU App")
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
