@@ -92,8 +92,10 @@ export default function Home() {
     await saveItem("balance_hidden", next ? "false" : "true");
   };
 
-  const loadProfile = useCallback(async () => {
-    setRefreshing(true);
+
+const loadProfile = useCallback(
+  async (manual = false) => {
+    if (manual) setRefreshing(true);
     setError("");
     try {
       const token = await getItem("access_token");
@@ -112,9 +114,11 @@ export default function Home() {
         setError("Could not load your account. Check your connection.");
       }
     } finally {
-      setRefreshing(false);
+      if (manual) setRefreshing(false);
     }
-  }, [router]);
+  },
+  [router]
+);
 
   // reloads the balance every time Home comes back into view
   useFocusEffect(
@@ -161,7 +165,7 @@ export default function Home() {
               color="#fff"
             />
           </Pressable>
-          <Pressable onPress={loadProfile} hitSlop={12} disabled={refreshing}>
+          <Pressable onPress={() => loadProfile(true)} hitSlop={12} disabled={refreshing}>
             <Animated.View style={{ transform: [{ rotate }] }}>
               <Ionicons name="refresh" size={24} color="#fff" />
             </Animated.View>
