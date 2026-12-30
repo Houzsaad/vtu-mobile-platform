@@ -252,7 +252,7 @@ class PlanUnavailable(Exception):
 
 def purchase_data(*, wallet_id, plan_id, phone, reference=None):
     # provider_name = settings.VTU_PROVIDER
-    provider_name = ProviderSettings.load().data_provide
+    provider_name = ProviderSettings.load().data_provider
     # Law 3 and 15: the price and availability come from the database
     try:
         plan = DataPlan.objects.get(pk=plan_id, is_active=True, provider=provider_name)
