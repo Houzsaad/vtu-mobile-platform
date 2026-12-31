@@ -6,7 +6,7 @@ from django.test import TestCase
 from .models import Transaction
 from .services import DuplicateReferenceMismatch, credit_wallet
 
-from .services import DuplicateReferenceMismatch, InsufficientFunds, credit_wallet, debit_wallet
+from .services import InsufficientFunds, debit_wallet
 
 from rest_framework.test import APIClient
 

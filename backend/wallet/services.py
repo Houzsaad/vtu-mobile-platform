@@ -9,9 +9,7 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
-from providers import vtpass
 
-from django.conf import settings
 from providers import get_provider
 
 

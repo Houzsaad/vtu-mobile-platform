@@ -16,7 +16,6 @@ from .services import (
     InvalidPin, InsufficientFunds, DuplicateReferenceMismatch,
 )
 
-from django.conf import settings
 
 from siteconfig.models import ProviderSettings
 

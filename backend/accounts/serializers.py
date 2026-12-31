@@ -1,13 +1,10 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
-from .models import User
 from .validators import validate_full_name
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from wallet.models import Wallet
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
 import uuid
 User = get_user_model()
 
@@ -120,11 +117,6 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate(self, data):
         if data['new_password'] != data['confirm_new_password']:
-            raise serializers.ValidationError({"confirm_new_password": "Passwords doesn't match."})
-        return data
-
-    def validate(self, data):
-        if data['new_password'] != data['confirm_new_password']:
             raise serializers.ValidationError({"confirm_new_password": "Passwords do not match."})
         user = self.context['request'].user
         if user.check_password(data['new_password']):
@@ -152,11 +144,6 @@ class ChangePinSerializer(serializers.Serializer):
         if not value.isdigit():
             raise serializers.ValidationError("PIN must contain only numbers.")
         return value
-
-    def validate(self, data):
-        if data['new_pin'] != data['confirm_new_pin']:
-            raise serializers.ValidationError({"confirm_new_pin": "PINs do not match."})
-        return data
 
     def validate(self, data):
         if data['new_pin'] != data['confirm_new_pin']:

@@ -3,7 +3,6 @@ from rest_framework.response import Response
 from .serializers import RegisterSerializer, LoginSerializer
 
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import LoginSerializer
 
 from .serializers import ChangePasswordSerializer
 from .serializers import ChangePinSerializer
@@ -12,16 +11,12 @@ from .serializers import ChangePinSerializer
 from rest_framework.permissions import IsAuthenticated
 from .serializers import ProfileSerializer
 
-from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
-from rest_framework import status
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
-from rest_framework import serializers
 from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from .serializers import ForgotPasswordRequestSerializer
@@ -39,7 +34,7 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
+        serializer.save()
         return Response(
             {"message": "Registration successful."},
             status=status.HTTP_201_CREATED,

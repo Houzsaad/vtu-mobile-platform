@@ -6,7 +6,6 @@ from django.core.management.base import BaseCommand
 
 from wallet.models import DataPlan
 
-from collections import Counter
 
 NETWORKS = {"1": "mtn", "2": "airtel", "3": "9mobile", "4": "glo"}
 

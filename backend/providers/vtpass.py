@@ -3,9 +3,7 @@ from django.conf import settings
 
 
 import re
-from django.contrib.auth.hashers import check_password
 
-import re
 
 
 class InvalidPin(Exception):
