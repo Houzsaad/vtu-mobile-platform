@@ -36,6 +36,10 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
+      - name: Lint (undefined names, unused imports)
+        run: |
+          pip install ruff
+          ruff check --select F .
       - run: python manage.py check
       - name: Fail if a migration is missing
         run: python manage.py makemigrations --check --dry-run
